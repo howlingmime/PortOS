@@ -1460,6 +1460,8 @@ describe('generateVideo — i2v reference mode (#4874)', () => {
     expect(args).not.toContain('--image-strength');
     expect(startedMeta.i2vReferenceMode).toBeUndefined();
     expect(startedMeta.imageStrength).toBeUndefined();
+    // Records the original source filename, not the ffmpeg-resized temp path.
+    expect(startedMeta.sourceImageFile).toBe('start.png');
   });
 
   it('emits the flag AND a resolved strength for a loose reference on LTX-2.5', async () => {

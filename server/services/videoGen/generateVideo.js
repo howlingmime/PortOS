@@ -318,7 +318,7 @@ function logSpeedProfileSchedule({ speedProfile, jobId, steps, guidance, stage2S
 function buildLocalVideoJobRecord({
   jobId, batch, batchSize, prompt, negativePrompt, modelId, model, actualSeed, w, h, parsedNumFrames,
   parsedFps, actualSteps, actualGuidance, actualStage2Steps, tiling, disableAudio, sourceAudioProvenance,
-  resolvedTextEncoder, filename, createdAt, mode, hasMultiKeyframes, sourceImagePath,
+  resolvedTextEncoder, filename, createdAt, mode, hasMultiKeyframes, sourceImagePath, lastImagePath,
   effectiveReferenceMode, actualImageStrength, resolvedContinuation, resolvedSourceImage, resolvedLastImage,
   resolvedKeyframes, extendFromVideoPath, audioFilePath, resolvedIcReferencePaths, visualConditioning,
   t2vTwoStage, speedProfile, a2vLoraStageStrengths, resolvedLoras, streamingMode, ltxVideoDecoder,
@@ -382,8 +382,8 @@ function buildLocalVideoJobRecord({
       audioFilePath,
       icReferencePaths: resolvedIcReferencePaths,
     }),
-    ...(resolvedSourceImage ? { sourceImageFile: basename(resolvedSourceImage) } : {}),
-    ...(resolvedLastImage ? { lastImageFile: basename(resolvedLastImage) } : {}),
+    ...(sourceImagePath ? { sourceImageFile: basename(sourceImagePath) } : {}),
+    ...(lastImagePath ? { lastImageFile: basename(lastImagePath) } : {}),
     ...(visualConditioning ? { visualConditioning } : {}),
     // Stamp the experimental fast-path so A/B analysis can tell a two-stage
     // render apart from a user who happened to pick 8 steps — comparing it
@@ -806,7 +806,7 @@ async function renderLocalVideo(preparation, request) {
     parsedFps, actualSteps: plan.actualSteps, actualGuidance: plan.actualGuidance,
     actualStage2Steps: plan.actualStage2Steps, tiling, disableAudio, sourceAudioProvenance,
     resolvedTextEncoder: inputs.resolvedTextEncoder, filename, createdAt, mode,
-    hasMultiKeyframes: media.hasMultiKeyframes, sourceImagePath,
+    hasMultiKeyframes: media.hasMultiKeyframes, sourceImagePath, lastImagePath,
     effectiveReferenceMode: plan.effectiveReferenceMode, actualImageStrength: plan.actualImageStrength,
     resolvedContinuation: inputs.resolvedContinuation, resolvedSourceImage: media.resolvedSourceImage,
     resolvedLastImage: media.resolvedLastImage, resolvedKeyframes: media.resolvedKeyframes, extendFromVideoPath,
