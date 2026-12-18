@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from '../../lib/router/index.js';
-import { Star, Copy, Image as ImageIcon } from '../icons';
+import { Star, Copy, Image as ImageIcon, Scissors } from '../icons';
 import MediaUsageList from './MediaUsageList';
 import { formatDateNumeric } from '../../lib/formatters';
 import { extractVideoSourceImages } from './lightboxMeta.js';
@@ -160,6 +160,68 @@ export function VideoSourceImages({ item, onClose }) {
           />
         ))}
       </div>
+    </section>
+  );
+}
+
+function formatTrimRange(raw) {
+  if (!raw) return null;
+  const start = Number.isFinite(raw.trimStartSec) ? `${raw.trimStartSec.toFixed(2)}s` : '0.00s';
+  const end = Number.isFinite(raw.trimEndSec) ? `${raw.trimEndSec.toFixed(2)}s` : 'end';
+  return `${start} – ${end}`;
+}
+
+export function VideoCutLineage({ item, derivedCuts = [], onSelectItem, onClose }) {
+  const raw = item?.raw || {};
+  const trimmedFrom = item?.trimmedFrom || raw.trimmedFrom;
+  const cuts = Array.isArray(derivedCuts) ? derivedCuts : [];
+  if (!trimmedFrom && cuts.length === 0) return null;
+  const rangeLabel = trimmedFrom ? formatTrimRange(raw) : null;
+  return (
+    <section aria-label="Video cut lineage" className="space-y-1.5">
+      {trimmedFrom && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <Scissors className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+          <span className="text-gray-400">Cut from</span>
+          <Link
+            to={`/media/gallery?preview=${encodeURIComponent(`video:${trimmedFrom}`)}`}
+            onClick={onClose}
+            className="text-port-accent hover:underline"
+          >
+            original video
+          </Link>
+          {rangeLabel && <span className="text-gray-500 tabular-nums">({rangeLabel})</span>}
+        </div>
+      )}
+      {cuts.length > 0 && (
+        <div className="space-y-1">
+          <span className="block text-gray-500 uppercase tracking-wide text-xs">Derived cuts ({cuts.length})</span>
+          <div className="flex flex-wrap gap-1.5">
+            {cuts.map((cut) => {
+              const label = formatTrimRange(cut.raw) || cut.id?.slice(0, 8);
+              return onSelectItem ? (
+                <button
+                  key={cut.key || cut.id}
+                  type="button"
+                  onClick={() => onSelectItem(cut)}
+                  className="inline-flex items-center gap-1 rounded border border-port-border bg-port-bg px-2 py-1 text-[11px] text-port-accent hover:border-port-accent tabular-nums"
+                >
+                  <Scissors className="w-3 h-3" /> {label}
+                </button>
+              ) : (
+                <Link
+                  key={cut.key || cut.id}
+                  to={`/media/gallery?preview=${encodeURIComponent(`video:${cut.id}`)}`}
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 rounded border border-port-border bg-port-bg px-2 py-1 text-[11px] text-port-accent hover:border-port-accent tabular-nums"
+                >
+                  <Scissors className="w-3 h-3" /> {label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

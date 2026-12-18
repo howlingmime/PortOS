@@ -119,6 +119,10 @@ export default function MediaPreview({
     () => computeImageVariantGroup(preview, variantCandidates),
     [preview, variantCandidates]
   );
+  const derivedCuts = useMemo(() => {
+    if (!preview || preview.kind !== 'video' || !preview.id || !Array.isArray(items)) return [];
+    return items.filter((entry) => entry?.kind === 'video' && (entry.trimmedFrom === preview.id || entry.raw?.trimmedFrom === preview.id));
+  }, [items, preview]);
   const onSelectVariant = useCallback((nextItem) => {
     if (!nextItem) return;
     setPreview(nextItem);
@@ -174,6 +178,8 @@ export default function MediaPreview({
       onToggleHidden={hideFromPreview || undefined}
       variantGroup={variantGroup}
       onSelectVariant={onSelectVariant}
+      derivedCuts={derivedCuts}
+      onSelectDerivedCut={onSelectVariant}
       onPromptAnalysis={handlePromptAnalysis}
       quickEditReferenceChoices={items}
       {...handlers}

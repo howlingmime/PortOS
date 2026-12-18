@@ -29,7 +29,7 @@ import useListResource from '../hooks/useListResource';
 import useCoalescedRead from '../hooks/useCoalescedRead';
 import useBatchImageVerification from '../hooks/useBatchImageVerification';
 import { DEFAULT_VERIFICATION_PROFILE } from '../lib/imageVerificationProfiles';
-import { normalizeMediaRow } from '../components/media/normalize';
+import { normalizeMediaRow, normalizeVideo } from '../components/media/normalize';
 import { useMediaCompletionRefresh } from '../hooks/useMediaCompletionRefresh';
 import { useMediaAnnotations } from '../hooks/useMediaAnnotations';
 import useMediaLibraryActions from '../hooks/useMediaLibraryActions';
@@ -572,6 +572,10 @@ export default function MediaHistory({ galleryRoute = false }) {
         annotations={annotations}
         updateAnnotation={updateAnnotation}
         {...actions.previewActions}
+        onTrimmed={async (video) => {
+          await actions.previewActions.onTrimmed(video);
+          setPreview(normalizeVideo(video));
+        }}
       />
       <VideoUpscaleDrawer {...actions.upscaleDrawer} />
       {showTools && <MediaJobsQueue kind="video-upscale" />}

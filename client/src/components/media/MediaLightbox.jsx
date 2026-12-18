@@ -23,7 +23,7 @@ import LightboxNoteEditor from './LightboxNoteEditor.jsx';
 import LightboxPromptSection from './LightboxPromptSection.jsx';
 import LightboxFooter from './LightboxFooter.jsx';
 import LightboxPaneHeader from './LightboxPaneHeader.jsx';
-import { PeerNotes, UsedIn, NegativePrompt, VariantSwitch, VideoSourceImages, MetaList } from './LightboxDetails.jsx';
+import { PeerNotes, UsedIn, NegativePrompt, VariantSwitch, VideoSourceImages, VideoCutLineage, MetaList } from './LightboxDetails.jsx';
 
 // Viewport-edge navigation sits outside the card, so the lightbox owns its
 // dialog semantics and uses the shared focus trap and Escape stack directly.
@@ -96,6 +96,8 @@ export default function MediaLightbox({
   onToggleHidden,
   variantGroup = null,
   onSelectVariant,
+  derivedCuts = null,
+  onSelectDerivedCut,
   onFilmLookComplete,
   filmLookProject = null,
   onVerificationChange = null,
@@ -387,6 +389,8 @@ export default function MediaLightbox({
             videoRef={videoRef}
             variantGroup={variantGroup}
             onSelectVariant={onSelectVariant}
+            derivedCuts={derivedCuts}
+            onSelectDerivedCut={onSelectDerivedCut}
             onFilmLook={filmLookAvailable ? () => setFilmLookOpen(true) : undefined}
             quickEditParams={imageCollectionName ? { ...quickEditParams, collectionName: imageCollectionName } : quickEditParams}
             onQuickEditQueued={onQuickEditQueued}
@@ -407,7 +411,7 @@ function SettingsPane({
   onClose, onRemix, onSendToImage, onSendToVideo, onSendTo3d, onContinue, onClean, onRegenerate, onRemoveWatermark, regenAvailable, regenBounds,
   copy, onRefine, onPromptFrom, imageUpscale,
   annotation, onAnnotationChange, onPromptChange, onPosterChange, getPlayhead, onTrimClip, onDelete, onToggleHidden, videoRef,
-  variantGroup, onSelectVariant, onFilmLook, pageActions, rating,
+  variantGroup, onSelectVariant, derivedCuts, onSelectDerivedCut, onFilmLook, pageActions, rating,
   quickEditParams, onQuickEditQueued, quickEditReferenceChoices, onVerificationChange,
 }) {
   // One subscription for the pane: feeds both the "Used in" list and the
@@ -460,6 +464,7 @@ function SettingsPane({
         <NegativePrompt item={item} copy={copy} />
         <VariantSwitch item={item} variantGroup={variantGroup} onSelectVariant={onSelectVariant} />
 
+        {isVideo && <VideoCutLineage item={item} derivedCuts={derivedCuts} onSelectItem={onSelectDerivedCut} onClose={onClose} />}
         {isVideo && <VideoSourceImages item={item} onClose={onClose} />}
         {isVideo && <ContinuationDetails continuation={item.raw?.continuation || item.continuation} />}
 

@@ -706,4 +706,27 @@ describe('MediaLightbox video source and reference images', () => {
     expect(screen.getByText('Uploaded for render')).toBeTruthy();
     expect(screen.getByText('One-off upload')).toBeTruthy();
   });
+
+  it('links derived video cuts to their original video and lists cuts on the original', () => {
+    const cutItem = {
+      ...videoItem,
+      id: 'cut-1',
+      key: 'video:cut-1',
+      trimmedFrom: videoItem.id,
+      raw: { ...videoItem.raw, trimmedFrom: videoItem.id, trimStartSec: 0, trimEndSec: 4 },
+    };
+    const { rerender } = render(<MemoryRouter><MediaLightbox item={cutItem} onClose={() => {}} /></MemoryRouter>);
+    const origLink = screen.getByRole('link', { name: 'original video' });
+    expect(origLink).toHaveAttribute('href', `/media/gallery?preview=${encodeURIComponent(`video:${videoItem.id}`)}`);
+    expect(screen.getByText('(0.00s – 4.00s)')).toBeTruthy();
+
+    const onSelectDerivedCut = vi.fn();
+    rerender(
+      <MemoryRouter>
+        <MediaLightbox item={videoItem} derivedCuts={[cutItem]} onSelectDerivedCut={onSelectDerivedCut} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /0\.00s – 4\.00s/ }));
+    expect(onSelectDerivedCut).toHaveBeenCalledWith(cutItem);
+  });
 });

@@ -60,4 +60,21 @@ describe('VideoTrimControl', () => {
     render(<VideoTrimControl videoRef={{ current: fakeVideo() }} fps={24} onTrim={vi.fn()} />);
     expect(screen.getByRole('button', { name: /Start clip here/ })).toBeDisabled();
   });
+
+  it('saves an [In, Out] range cut via Set In/Set Out or numeric seconds inputs', async () => {
+    const video = fakeVideo({ currentTime: 1, duration: 10 });
+    const onTrim = vi.fn(async () => {});
+    render(<VideoTrimControl videoRef={{ current: video }} fps={24} onTrim={onTrim} />);
+
+    // Select 0s -> 4s by typing end seconds directly (e.g. first 4s of a 10s clip).
+    fireEvent.change(screen.getByLabelText('Cut end seconds'), { target: { value: '4' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Save cut/ })); });
+    expect(onTrim).toHaveBeenCalledWith({ endSec: 4 });
+
+    // Select an interior range 2s -> 6s via In/Out inputs.
+    fireEvent.change(screen.getByLabelText('Cut start seconds'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Cut end seconds'), { target: { value: '6' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Save cut/ })); });
+    expect(onTrim).toHaveBeenCalledWith({ startSec: 2, endSec: 6 });
+  });
 });

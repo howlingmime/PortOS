@@ -72,6 +72,10 @@ export default function useMediaLibraryActions({ page, items, listsVisibleOnly =
   // directly — the drawer owns the plan fetch, disclosure, and submit.
   const [upscaleItem, setUpscaleItem] = useState(null);
   const onUpscaled = useCallback(video => addDerived('video', video), [addDerived]);
+  const onTrimmed = useCallback(async (video) => {
+    await addDerived('video', video);
+    toast.success('Saved video cut');
+  }, [addDerived]);
   // The export is a media job; the new row appears in history when it finishes.
   const makeVertical = useCallback(async (item, ratio) => {
     try {
@@ -106,6 +110,7 @@ export default function useMediaLibraryActions({ page, items, listsVisibleOnly =
       onFilmLookComplete: preview.handleFilmLookComplete,
       onPromptSaved: savePrompt,
       onPosterSaved: savePoster,
+      onTrimmed,
     },
     upscaleDrawer: { item: upscaleItem, onClose: () => setUpscaleItem(null), onUpscaled },
     pendingPeerNames,
